@@ -51,4 +51,4 @@ while h > 0.0:
 
 print("Touch down.")
 v = 3.6 * v
-print("    ... speed:", v, "km/h")
+print("    ... velocity:", v, "km/h")
