@@ -2,17 +2,17 @@
 Moon Landing Simulation 
 A Python program to simulate a lunar landing, teaching core programming and physics concepts.
 
-Author: Robert Ringel, Faculty Informatics/Mathematics, HTWD – University of Applied Sciences  
-Version: 10/2026  
+Author: Robert Ringel, Faculty Informatics/Mathematics, HTWD - University of Applied Sciences  
+Version: 12/2026  
 License: CC BY-SA 4.0
 """
 
 # === Constants ===
 GRAVITY = 1.622               # Lunar gravity in m/s²
-FUEL_BURN_RATE = 10.0         # Fuel burned per second [l/s]
+K = 0.1                       # ve / m  [m/(kg*s)]
 MAX_ALTITUDE = 1000.0         # Maximum initial altitude [m]
-FUEL_VOLUME = 1500.0          # Total fuel available [l]
-DT = 2.0                      # Time step [s] (simulation interval)
+FUEL_VOLUME = 1500.0          # Total fuel available [kg]
+DT = 1.0                      # Time step [s] (simulation interval)
 MANUAL_MODE = True            # Whether to use manual or automatic braking
 
 # === Helper Functions ===
@@ -67,9 +67,9 @@ def print_display(time, velocity, altitude, distance_fallen, fuel):
         velocity (float): Current velocity [m/s]
         altitude (float): Current altitude [m]
         distance_fallen (float): Distance fallen in this time step [m]
-        fuel (float): Remaining fuel [l]
+        fuel (float): Remaining fuel [kg]
     """
-    print(f"Sec:{time:>5g} | {altitude:>6.1f}m | {velocity:>5.1f}m/s | Fuel:{fuel:>4.0f}l ", end="")
+    print(f"Sec:{time:>5g} | {altitude:>6.1f}m | {velocity:>5.1f}m/s | Fuel:{fuel:>4.0f}kg ", end="")
     print_alt_indicator(altitude, distance_fallen)
 
 
@@ -101,9 +101,9 @@ def enter_deceleration_fuel():
     Prompt the user to enter how much retro-rocket fuel to burn.
     Ensures input is non-negative.
     Returns:
-        int: Fuel to use [l]
+        int: Fuel to use [kg]
     """
-    fuel = int(input("Retro-Rocket Fuel [l]: "))
+    fuel = int(input("Retro-Rocket Fuel [kg]: "))
     return max(0, fuel)  # Clamp to zero if negative
 
 
@@ -139,7 +139,7 @@ print()
 print("Task: Land savely with a touch-down speed <10km/h and >700l fuel remaining for later flight home.")
 print("Current system parameters: MANUAL_MODE :", MANUAL_MODE)
 print("                           ALTITUDE [m]:", MAX_ALTITUDE)
-print("                           FUEL [l]    :", FUEL_VOLUME)
+print("                           FUEL [kg]   :", FUEL_VOLUME)
 print("                           TIME INT [s]:", DT)
 print()
 input("Hit ENTER to release Lunar Landing Module from Apollo 27 Lunar Orbiter!")
@@ -166,8 +166,8 @@ while altitude > 0.0:
         if MANUAL_MODE:
             # Manual input: user decides how much fuel to burn
             fuel_used = enter_deceleration_fuel()
-            # Convert fuel to braking force (thrust): force = fuel / (time_step * burn_rate)
-            braking_force = fuel_used / (DT * FUEL_BURN_RATE)
+            # Convert fuel to braking force (thrust): force = K * fuel / time_step
+            braking_force = K * fuel_used / DT
         else:
             # Automatic mode: calculate required braking at low altitude
             if altitude < 400.0:
@@ -179,7 +179,7 @@ while altitude > 0.0:
                 braking_force = 0.0
                 fuel_used = 0.0
             
-            print(f": {fuel_used:.1f}l fuel used")
+            print(f": {fuel_used:.1f}kg fuel used")
         # Update fuel supply
         fuel = fuel - fuel_used
     else:
